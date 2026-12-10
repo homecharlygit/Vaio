@@ -17,10 +17,13 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -31,6 +34,25 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
+private data class VaioPage(
+    val title: String,
+    val imageRes: Int,
+    val description: String
+)
+
+private val pages = listOf(
+    VaioPage(
+        title = "VAIO",
+        imageRes = R.drawable.vaio_laptop,
+        description = "Sony VAIO laptop"
+    ),
+    VaioPage(
+        title = "Quadro Formaggi",
+        imageRes = R.drawable.quadro_formaggi,
+        description = "NVIDIA Quadro graphics card"
+    )
+)
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,8 +60,10 @@ class MainActivity : ComponentActivity() {
             // Starts from the system theme; the switch can override it.
             val systemDarkMode = isSystemInDarkTheme()
             var darkMode by rememberSaveable { mutableStateOf(systemDarkMode) }
+            var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
             val backgroundColor = if (darkMode) Color(0xFF121212) else Color.White
+            val page = pages[selectedTab]
 
             MaterialTheme(
                 colorScheme = if (darkMode) darkColorScheme() else lightColorScheme()
@@ -64,13 +88,24 @@ class MainActivity : ComponentActivity() {
                         )
                     }
 
+                    TabRow(selectedTabIndex = selectedTab) {
+                        pages.forEachIndexed { index, item ->
+                            Tab(
+                                selected = selectedTab == index,
+                                onClick = { selectedTab = index },
+                                text = { Text(text = item.title) }
+                            )
+                        }
+                    }
+
                     Image(
-                        painter = painterResource(id = R.drawable.vaio_laptop),
-                        contentDescription = "Sony VAIO laptop",
+                        painter = painterResource(id = page.imageRes),
+                        contentDescription = page.description,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f)
+                            .padding(top = 16.dp)
                     )
                 }
             }
